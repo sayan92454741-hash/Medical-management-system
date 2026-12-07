@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+    <div class="login-box">
+        <div class="login-icon"><i class="fa-solid fa-hospital"></i></div>
+        <h2>Hospital Management</h2>
+        <p>Sign in to your account</p>
+
+        <form id="loginForm">
+            <label>Username</label>
+            <input id="username" type="text" placeholder="Enter username" required>
+
+            <label>Password</label>
+            <input id="password" type="password" placeholder="Enter password" required>
+
+            <label>Select Role</label>
+            <select id="userRole">
+                <option value="Admin">Admin</option>
+                <option value="Receptionist">Receptionist</option>
+                <option value="Doctor">Doctor</option>
+            </select>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        <small>login: any username and password</small>
+    </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="app" class="app hidden">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-hospital"></i>
+            <span>CarePoint HMS</span>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link" data-page="patients">
+                <i class="fa-solid fa-users"></i> All Patients
+            </a>
+            <a href="#" class="nav-link" data-page="admission">
+                <i class="fa-solid fa-bed-pulse"></i> Admission
+            </a>
+            <a href="#" class="nav-link" data-page="discharge">
+                <i class="fa-solid fa-file-circle-check"></i> Discharge
+            </a>
+            <a href="#" class="nav-link" data-page="doctors">
+                <i class="fa-solid fa-user-doctor"></i> Doctors
+            </a>
+            <a href="#" class="nav-link" data-page="departments">
+                <i class="fa-solid fa-building"></i> Departments
+            </a>
+            <a href="#" class="nav-link" data-page="reports">
+                <i class="fa-solid fa-chart-column"></i> Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong id="profileName">Admin</strong>
+                    <small id="profileRole">Administrator</small>
+                </div>
+            </div>
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p>Welcome to hospital management system</p>
+            </div>
+            <div class="top-right">
+                <span class="date" id="todayDate"></span>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active-page">
+            <div class="welcome">
+                <div>
+                    <h2>Welcome to CarePoint Hospital</h2>
+                    <p>Manage your hospital operations from one place.</p>
+                </div>
+                <i class="fa-solid fa-hospital-user"></i>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                    <p>Total Patients</p>
+                    <h2 id="totalPatients">0</h2>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-bed-pulse"></i></div>
+                    <p>Admitted Patients</p>
+                    <h2 id="admittedPatients">0</h2>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <p>Discharged Patients</p>
+                    <h2 id="dischargedPatients">0</h2>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-user-doctor"></i></div>
+                    <p>Total Doctors</p>
+                    <h2 id="totalDoctors">0</h2>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <h3>Recent Patients</h3>
+                <button class="primary-btn" onclick="openPatientModal()">
+                    <i class="fa-solid fa-plus"></i> Add Patient
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Patient Name</th>
+                            <th>Age / Gender</th>
+                            <th>Doctor</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentPatients"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ALL PATIENTS -->
+        <section id="patients" class="page">
+            <div class="section-heading">
+                <h3>All Patients</h3>
+                <button class="primary-btn" onclick="openPatientModal()">
+                    <i class="fa-solid fa-plus"></i> Register Patient
+                </button>
+            </div>
+            <div class="search-box">
+                <i class="fa-solid fa-search"></i>
+                <input id="patientSearch" placeholder="Search by patient name or ID...">
+                <select id="statusFilter">
+                    <option value="All">All Status</option>
+                    <option value="Admitted">Admitted</option>
+                    <option value="Discharged">Discharged</option>
+                    <option value="Under Treatment">Under Treatment</option>
+                </select>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Name</th><th>Phone</th>
+                            <th>Doctor</th><th>Admission Date</th>
+                            <th>Status</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allPatients"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ADMISSION -->
+        <section id="admission" class="page">
+            <h3>Admission Management</h3>
+            <p class="muted">List of currently admitted patients.</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Patient ID</th><th>Name</th><th>Ward</th>
+                        <th>Bed</th><th>Doctor</th><th>Admission Date</th></tr>
+                    </thead>
+                    <tbody id="admissionList"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- DISCHARGE -->
+        <section id="discharge" class="page">
+            <h3>Discharge Management</h3>
+            <p class="muted">List of discharged patients.</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Patient ID</th><th>Name</th><th>Doctor</th>
+                        <th>Admission Date</th><th>Discharge Date</th>
+                        <th>Discharge Type</th></tr>
+                    </thead>
+                    <tbody id="dischargeList"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- DOCTORS -->
+        <section id="doctors" class="page">
+            <div class="section-heading">
+                <h3>Doctor Directory</h3>
+                <button class="primary-btn" onclick="addDoctor()">+ Add Doctor</button>
+            </div>
+            <div id="doctorGrid" class="doctor-grid"></div>
+        </section>
+
+        <!-- DEPARTMENTS -->
+        <section id="departments" class="page">
+            <h3>Hospital Departments</h3>
+            <div id="departmentGrid" class="department-grid"></div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="page">
+            <h3>Hospital Reports</h3>
+            <div class="stats-grid">
+                <div class="stat-card"><p>Total Registered</p><h2 id="reportTotal">0</h2></div>
+                <div class="stat-card"><p>Currently Admitted</p><h2 id="reportAdmitted">0</h2></div>
+                <div class="stat-card"><p>Total Discharged</p><h2 id="reportDischarged">0</h2></div>
+            </div>
+            <button class="primary-btn" onclick="exportPatients()">
+                <i class="fa-solid fa-download"></i> Export Patient Report (CSV)
+            </button>
+        </section>
+
+    </main>
+</div>
+
+<!-- PATIENT REGISTRATION MODAL -->
+<div id="patientModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Patient Registration</h2>
+            <button class="close-btn" onclick="closePatientModal()">×</button>
+        </div>
+
+        <form id="patientForm">
+            <div class="form-grid">
+                <div>
+                    <label>Patient Name *</label>
+                    <input id="pName" required>
+                </div>
+                <div>
+                    <label>Age *</label>
+                    <input id="pAge" type="number" min="0" max="120" required>
+                </div>
+                <div>
+                    <label>Gender</label>
+                    <select id="pGender">
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Phone Number</label>
+                    <input id="pPhone" type="tel">
+                </div>
+                <div>
+                    <label>Department</label>
+                    <select id="pDepartment">
+                        <option>General Medicine</option>
+                        <option>Cardiology</option>
+                        <option>Neurology</option>
+                        <option>Orthopaedics</option>
+                        <option>Paediatrics</option>
+                        <option>Emergency</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Assigned Doctor</label>
+                    <select id="pDoctor"></select>
+                </div>
+                <div>
+                    <label>Admission Date</label>
+                    <input id="pDate" type="date">
+                </div>
+                <div>
+                    <label>Ward Number</label>
+                    <input id="pWard" placeholder="e.g. Ward 2">
+                </div>
+                <div>
+                    <label>Bed Number</label>
+                    <input id="pBed" placeholder="e.g. B-12">
+                </div>
+                <div>
+                    <label>Patient Status</label>
+                    <select id="pStatus">
+                        <option>Admitted</option>
+                        <option>Under Treatment</option>
+                    </select>
+                </div>
+                <div class="full-width">
+                    <label>Diagnosis / Reason</label>
+                    <textarea id="pDiagnosis" rows="3"></textarea>
+                </div>
+            </div>
+            <button class="primary-btn full-btn" type="submit">Save Patient</button>
+        </form>
+    </div>
+</div>
+<!-- FOOTER -->
+    <footer>
+
+        <p>© 2026 Sayan Panigrahi | All Rights Reserved</p>
+
+    </footer>
+
+<script src="script.js"></script>
+</body>
+</html>
